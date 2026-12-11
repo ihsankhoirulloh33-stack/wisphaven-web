@@ -805,7 +805,7 @@ export default function App() {
                 </div>
             );
         }
-        if (isWild(loc)) {
+        if (isWild(tab)) {
             return (
                 <button type="button" className="btn primary wide" disabled={busy} onClick={doExplore}>
                     <Icon n="menu/explore.png" s={22} /> Jelajah {D.LOCATIONS[loc][0]} · 1 stamina

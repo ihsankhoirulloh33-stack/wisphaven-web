@@ -378,7 +378,7 @@ export default function App() {
         if (pending) {
             return (_jsxs("div", { className: "row center", children: [ORBS.map(([kind, label, icon]) => (_jsxs("button", { type: "button", className: "btn primary", disabled: busy || !orbCount(kind), onClick: () => doCatch(kind), children: [_jsx(Icon, { n: 'item/' + icon + '.png', s: 20 }), " ", label, _jsxs("small", { children: ["\u00D7", orbCount(kind)] })] }, kind))), _jsx("button", { type: "button", className: "btn", disabled: busy, onClick: doFlee, children: _jsx(Icon, { n: "menu/flee.png", s: 20 }) })] }));
         }
-        if (isWild(loc)) {
+        if (isWild(tab)) {
             return (_jsxs("button", { type: "button", className: "btn primary wide", disabled: busy, onClick: doExplore, children: [_jsx(Icon, { n: "menu/explore.png", s: 22 }), " Jelajah ", D.LOCATIONS[loc][0], " \u00B7 1 stamina"] }));
         }
         return _jsx("div", { className: "hint", children: "Pilih menu di bawah" });
