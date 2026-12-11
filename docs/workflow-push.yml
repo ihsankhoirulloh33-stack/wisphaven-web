@@ -1,0 +1,58 @@
+name: push-terjadwal
+
+# Pengirim notifikasi terjadwal. Rancangan: docs/push-encrypted-blob.md
+# Tidak berjalan sebelum secret diisi: semua langkah punya syarat env.WH_SUBS.
+
+on:
+  schedule:
+    - cron: '0 17 * * *'   # 00:00 WIB (UTC+7)
+  workflow_dispatch:
+    inputs:
+      ignore_window:
+        description: 'Uji manual: kirim walau di luar jendela'
+        type: boolean
+        default: false
+      dry_run:
+        description: 'Uji manual: buka blob dan cetak rencana, tanpa kirim'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: push-terjadwal
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      WH_SUBS: ${{ secrets.WH_SUBS }}
+      SUB_KEY_PRIVATE: ${{ secrets.SUB_KEY_PRIVATE }}
+      VAPID_PUBLIC: ${{ secrets.VAPID_PUBLIC }}
+      VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+      VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+      IGNORE_WINDOW: ${{ inputs.ignore_window && '1' || '' }}
+      DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+    steps:
+      - name: Lewati kalau secret belum ada
+        if: env.WH_SUBS == ''
+        run: echo "Secret belum diisi. Workflow berhenti tanpa mengirim apa pun."
+
+      - uses: actions/checkout@v4
+        if: env.WH_SUBS != ''
+
+      - uses: actions/setup-node@v4
+        if: env.WH_SUBS != ''
+        with:
+          node-version: '20'
+
+      - name: Pasang web-push (tidak masuk repo)
+        if: env.WH_SUBS != ''
+        run: npm install --no-save --no-audit --no-fund web-push@3
+
+      - name: Kirim
+        if: env.WH_SUBS != ''
+        run: node scripts/send-push.mjs

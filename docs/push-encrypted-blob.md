@@ -1,6 +1,12 @@
 # Kartu push + blob terenkripsi (rancangan, belum dijalankan)
 
-Status: rancangan. Belum ada kunci, secret, workflow, atau akun yang dibuat. Freeze push masih berlaku.
+Status: workflow dan skrip sudah ada di branch `source`, tetapi tidak berjalan dan belum ada kunci, secret, atau akun yang dibuat. Freeze push ke `main` masih berlaku.
+
+Berkas yang sudah ada:
+- `scripts/send-push.mjs` - pembuka blob, cek jendela waktu, pengirim.
+- `.github/workflows/push.yml` - cron harian 17:00 UTC (00:00 WIB) + `workflow_dispatch`. Salinan isinya ada di `docs/workflow-push.yml`, karena token yang dipakai untuk push belum punya scope `workflow`, jadi file di `.github/workflows/` belum bisa ikut ter-push. Untuk mengaktifkannya nanti: `mkdir -p .github/workflows && cp docs/workflow-push.yml .github/workflows/push.yml` lalu push dengan token yang punya scope `workflow`.
+
+Workflow itu tidak mengirim apa pun selama `WH_SUBS` kosong: semua langkahnya bersyarat `env.WH_SUBS != ''`, dan skripnya sendiri juga keluar dengan status 0 kalau ada secret yang belum diisi.
 
 Tujuan: notifikasi tetap bisa dikirim saat app tertutup total, tanpa server, tanpa akun berbayar, dan tanpa satu pun rahasia di dalam repo.
 
@@ -67,26 +73,34 @@ File `.github/workflows/push.yml`:
 
 ```yaml
 on:
-  schedule: [{ cron: '*/10 * * * *' }]
+  schedule: [{ cron: '0 17 * * *' }]   # 00:00 WIB
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   push:
     runs-on: ubuntu-latest
+    env:
+      WH_SUBS: ${{ secrets.WH_SUBS }}
+      SUB_KEY_PRIVATE: ${{ secrets.SUB_KEY_PRIVATE }}
+      VAPID_PUBLIC: ${{ secrets.VAPID_PUBLIC }}
+      VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+      VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
     steps:
+      - run: echo "Secret belum diisi."
+        if: env.WH_SUBS == ''
       - uses: actions/checkout@v4
+        if: env.WH_SUBS != ''
       - uses: actions/setup-node@v4
+        if: env.WH_SUBS != ''
         with: { node-version: '20' }
-      - run: npm install web-push@3 --no-save
+      - run: npm install --no-save web-push@3
+        if: env.WH_SUBS != ''
       - run: node scripts/send-push.mjs
-        env:
-          VAPID_PUBLIC: ${{ secrets.VAPID_PUBLIC }}
-          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
-          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
-          SUB_KEY_PRIVATE: ${{ secrets.SUB_KEY_PRIVATE }}
-          WH_SUBS: ${{ secrets.WH_SUBS }}
+        if: env.WH_SUBS != ''
 ```
+
+Cron-nya harian, bukan tiap 10 menit, karena satu-satunya alert sekarang berjam tetap. Jendelanya 30 menit mulai 00:00 WIB: run yang jatuh lewat 00:30 dilewati.
 
 `scripts/send-push.mjs` intinya:
 
@@ -110,18 +124,26 @@ Log tidak pernah mencetak endpoint, blob, atau kunci. Yang dicetak hanya label p
 
 ## 5. Jendela kirim: telat lebih buruk daripada tidak ada
 
-- Cron GitHub minimum 5 menit, prakteknya sering telat 5-20 menit. Setiap alert punya jendela = satu slot cron (10 menit) mulai dari jam yang ditentukan, dalam WIB.
-- Kalau run jatuh di luar slot itu, alert DILEWATI, bukan dikirim terlambat. Satu slot hanya bisa disentuh satu run, jadi tidak ada kiriman dobel.
-- Yang boleh lewat cron hanya pengingat berjadwal tetap: reset harian 00:00 (slot 00:00-00:10), pengingat bazaar/pasar kalau jamnya tetap.
+- Cron GitHub prakteknya sering telat 5-20 menit dari jadwal. Setiap alert punya jendela 30 menit mulai jamnya, dalam WIB.
+- Kalau run jatuh di luar jendela itu, alert DILEWATI, bukan dikirim terlambat.
+- Daftar sekarang hanya satu: reset harian 00:00 WIB (jendela 00:00-00:30). Jendela Bazaar sengaja belum masuk: telat 10-20 menit membuat alertnya bohong.
 - Yang bergantung pada keadaan pemain (stamina penuh, upgrade selesai, Wanderer datang) TIDAK lewat cron: cron tidak punya database dan tidak tahu save siapa pun. Itu tetap dari app yang terbuka (service worker + poll 60 detik).
 - Kalau nanti butuh alert berbasis keadaan saat app tertutup, baru perlu tempat menyimpan state: Cloudflare Worker + KV (butuh akun milik Ihsan). Itu keputusan terpisah, tidak sekarang.
 
-## 6. Yang belum diputuskan
+## 6. Uji lokal yang sudah lewat (tanpa secret asli, tanpa kirim)
+
+- Tanpa secret: keluar status 0, pesan "Secret belum diisi: ...".
+- Di luar jendela: keluar status 0, "Di luar jendela kirim".
+- Dengan pasangan kunci uji sekali pakai dan blob uji 716 karakter: blob terbuka, rencana kirim tercetak (`DRY_RUN=1`).
+- Blob rusak: dilewati dengan pesan jelas, bukan crash.
+- Kirim sungguhan ke layanan push belum diuji: butuh langganan asli dan `web-push` yang hanya dipasang di runner.
+
+## 7. Yang belum diputuskan
 
 - Siapa yang membuat kunci privat (saran: Ihsan, dengan perintah di atas).
 - Jam alert mana yang masuk daftar pertama.
 - Apakah repo secret diisi manual oleh Ihsan atau oleh saya setelah freeze dicabut dan dia memberi izin.
 
-## 7. Biaya
+## 8. Biaya
 
 Rp0 selama repo publik dan pemakaian Actions wajar.
