@@ -685,7 +685,7 @@ export default function App() {
                 <div className="row">
                     <button type="button" className="btn" disabled={busy} onClick={() => cmd('nest')}><Icon n="menu/breed.png" s={18} /> Nest</button>
                     <button type="button" className="btn" disabled={busy} onClick={() => cmd('breed')}><Icon n="menu/confirm.png" s={18} /> Breed</button>
-                    <button type="button" className="btn" disabled={busy || !snap.workbench} onClick={() => cmd('workbench')}><Icon n="build/workbench.png" s={18} /> Workbench</button>
+                    <button type="button" className="btn" disabled={busy} onClick={() => cmd('workbench')}><Icon n="build/workbench.png" s={18} /> Workbench</button>
                 </div>
             </div>
             <div className="card">
