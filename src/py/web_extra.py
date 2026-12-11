@@ -179,7 +179,8 @@ def _snap(st):
         nm, em, el, rar = SPECIES[p['dex']]
         pend = {'dex': p['dex'], 'name': nm, 'emoji': em, 'elem': el, 'rarity': rar, 'lv': p['lv'],
                 'hp': p['hp'], 'hpmax': p['hpmax'], 'shiny': bool(p.get('shiny')),
-                'beaten': bool(p.get('beaten')), 'runes': p.get('runes')}
+                'beaten': bool(p.get('beaten')), 'runes': p.get('runes'),
+                'rerolled': bool(p.get('rerolled'))}
     return {
         'name': st['name'], 'lv': st['lv'], 'exp': st['exp'], 'need': 30 * st['lv'],
         'gold': st['gold'], 'stamina': st['stamina'], 'night': engine.is_night(),

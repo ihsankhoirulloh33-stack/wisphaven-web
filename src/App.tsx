@@ -478,7 +478,7 @@ export default function App() {
                         </button>
                     ))}
                     <button type="button" className="btn rune reroll" disabled={busy} onClick={doReroll}>
-                        <b><Icon n="menu/reroll.png" s={22} /> Reroll</b><small>50 G · sekali per pertemuan</small>
+                        <b><Icon n="menu/reroll.png" s={22} /> Reroll</b><small>{pending.rerolled ? '50 G' : 'Gratis'}</small>
                     </button>
                 </div>
             )}
@@ -674,6 +674,7 @@ export default function App() {
                     <button type="button" className="btn" disabled={busy} onClick={() => cmd('rumah')}><Icon n="menu/home.png" s={18} /> Rumah</button>
                     <button type="button" className="btn" disabled={busy} onClick={() => cmd('play')}><Icon n="menu/play.png" s={18} /> Play</button>
                     <button type="button" className="btn" disabled={busy} onClick={() => cmd('rest')}><Icon n="menu/rest.png" s={18} /> Rest</button>
+                    <button type="button" className="btn" disabled={busy} onClick={() => cmd('rumah upgrade')}><Icon n="menu/home.png" s={18} /> Upgrade</button>
                 </div>
             </div>
             <div className="card">
@@ -685,6 +686,7 @@ export default function App() {
                 <div className="row">
                     <button type="button" className="btn" disabled={busy} onClick={() => cmd('nest')}><Icon n="menu/breed.png" s={18} /> Nest</button>
                     <button type="button" className="btn" disabled={busy} onClick={() => cmd('breed')}><Icon n="menu/confirm.png" s={18} /> Breed</button>
+                    <button type="button" className="btn" disabled={busy} onClick={() => cmd(snap.nest.lv ? 'nest upgrade' : 'nest build')}><Icon n="menu/breed.png" s={18} /> {snap.nest.lv ? 'Upgrade Nest' : 'Bangun Nest'}</button>
                     <button type="button" className="btn" disabled={busy} onClick={() => cmd('workbench')}><Icon n="build/workbench.png" s={18} /> Workbench</button>
                 </div>
             </div>
@@ -757,6 +759,7 @@ export default function App() {
                     <button type="button" className="btn" disabled={busy} onClick={() => cmd('rumah')}><Icon n="menu/home.png" s={18} /> Rumah</button>
                     <button type="button" className="btn" disabled={busy} onClick={() => cmd('play')}><Icon n="menu/play.png" s={18} /> Play</button>
                     <button type="button" className="btn" disabled={busy} onClick={() => cmd('rest')}><Icon n="menu/rest.png" s={18} /> Rest</button>
+                    <button type="button" className="btn" disabled={busy} onClick={() => cmd('rumah upgrade')}><Icon n="menu/home.png" s={18} /> Upgrade</button>
                 </div>
             </div>
             <div className="card">
@@ -768,6 +771,7 @@ export default function App() {
                 <div className="row">
                     <button type="button" className="btn" disabled={busy} onClick={() => cmd('nest')}><Icon n="menu/breed.png" s={18} /> Nest</button>
                     <button type="button" className="btn" disabled={busy} onClick={() => cmd('breed')}><Icon n="menu/confirm.png" s={18} /> Breed</button>
+                    <button type="button" className="btn" disabled={busy} onClick={() => cmd(snap.nest.lv ? 'nest upgrade' : 'nest build')}><Icon n="menu/breed.png" s={18} /> {snap.nest.lv ? 'Upgrade Nest' : 'Bangun Nest'}</button>
                     <button type="button" className="btn" disabled={busy} onClick={() => cmd('workbench')}><Icon n="build/workbench.png" s={18} /> Workbench</button>
                 </div>
             </div>
